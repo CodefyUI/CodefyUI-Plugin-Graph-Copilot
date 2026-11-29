@@ -483,12 +483,30 @@ describe('R7: a write card shows the whole change, and the real path', () => {
     expect(t.results()[0].error).toMatch(/too large to show as a line diff/);
   });
 
-  it('still writes a new file that fits on the card, whole', async () => {
+  it('still writes a new file that fits on the card, whole: the PUT carries exactly the approved content', async () => {
     const t = host({ routes: { '/api/agent/files*': missingFile } });
-    const content = 'x'.repeat(1000);
+    const content = `${'x'.repeat(1000)}\n中文 ${RLO}<U+202E> end\n`;
     t.script([done([call('w', 'project_write_file', { path: 'notes/a.md', content })]), done()]);
     await t.run();
-    expect(t.cards[0]).toMatchObject({ content });
+    expect(t.cards).toHaveLength(1);
+    expect(t.cards[0]).toMatchObject({ action: 'project_write', path: 'notes/a.md', created: true, content, bytes: new TextEncoder().encode(content).length });
+    const puts = t.fetches.filter((item) => item.init?.method === 'PUT');
+    expect(puts).toHaveLength(1);
+    expect(puts[0].url.startsWith('/api/agent/files')).toBe(true);
+    const sent = JSON.parse(String(puts[0].init!.body)) as { path: string; content: string };
+    expect(sent.path).toBe('notes/a.md');
+    expect(sent.content).toBe((t.cards[0] as { content: string }).content);
+    expect(t.results()[0].error).toBeUndefined();
+    expect(t.results()[0]).toMatchObject({ path: 'x', created: true });
+  });
+
+  it('a declined write card sends no PUT', async () => {
+    const t = host({ routes: { '/api/agent/files*': missingFile } });
+    t.decline();
+    t.script([done([call('w', 'project_write_file', { path: 'notes/a.md', content: 'hello\n' })]), done()]);
+    await t.run();
+    expect(t.cards).toHaveLength(1);
+    expect(t.fetches.some((item) => item.init?.method === 'PUT')).toBe(false);
   });
 
   it.each([
