@@ -185,6 +185,17 @@ export const projectWriteFileTool: ToolDefinition = {
         outcome: 'error',
       };
     }
+    // The card must show the whole change: a new file longer than the card
+    // shows, or a change too large for a line diff, would be approved unseen.
+    const diff = before === null ? null : lineDiff(before, content);
+    if (before === null && content.length > CARD_CONTENT_LIMIT) {
+      ctx.fail(`The new file is ${content.length} characters; the approval card shows at most ${CARD_CONTENT_LIMIT}, and a file is written only when the user can see all of it. Split it into smaller files. Nothing was written.`);
+      return;
+    }
+    if (before !== null && before !== content && diff === null) {
+      ctx.fail(`The change to "${path}" is too large to show as a line diff on the approval card, and a file is written only when the user can see the change. Make a smaller change. Nothing was written.`);
+      return;
+    }
     if (before !== null && before === content) {
       return { content: JSON.stringify({ path, unchanged: true, note: 'The file already has exactly this content; nothing was written.' }), outcome: 'completed' };
     }
@@ -194,8 +205,8 @@ export const projectWriteFileTool: ToolDefinition = {
     ctx.phase('awaiting_confirmation');
     throwIfAborted(signal);
     const approved = await ctx.approve({ kind: 'project_write', request: before === null
-      ? { action: 'project_write', path, created: true, content: content.length > CARD_CONTENT_LIMIT ? content.slice(0, CARD_CONTENT_LIMIT) : content, bytes, mods, agentInstructions }
-      : { action: 'project_write', path, created: false, diff: lineDiff(before, content), bytes, mods, agentInstructions } });
+      ? { action: 'project_write', path, created: true, content, bytes, mods, agentInstructions }
+      : { action: 'project_write', path, created: false, diff, bytes, mods, agentInstructions } });
     throwIfAborted(signal);
     if (!approved) {
       ctx.record(JSON.stringify({ cancelled: true, error: `The user did not approve writing ${path}. Nothing was written.` }), 'cancelled');
