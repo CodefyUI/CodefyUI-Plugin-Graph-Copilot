@@ -37,9 +37,9 @@ describe('R7 teaching starters', () => {
 
   it('four starters, in English and Traditional Chinese', () => {
     expect(learnStarters([], en).map((s) => s.label)).toEqual([
-      'Explain this graph step by step', 'Teach me, do not just do it', 'Why did my run fail?', 'Quiz me on this graph',
+      'Explain this graph step by step', 'Teach me instead of doing it for me', 'Why did my run fail?', 'Quiz me on this graph',
     ]);
-    expect(learnStarters([], zh).map((s) => s.label)).toEqual(['一步步說明這張圖', '教我做，不要直接做', '我的執行為什麼失敗？', '考考我這張圖']);
+    expect(learnStarters([], zh).map((s) => s.label)).toEqual(['一步步說明這張圖', '教我做，不要替我做', '我的執行為什麼失敗？', '考考我這張圖']);
   });
 
   it('names a skill only when the host lists it', () => {

@@ -131,7 +131,7 @@ describe('describeStage', () => {
     const stage = describeStage({ call: { id: 'execute', name: 'run_graph', arguments: {} },
       result: { role: 'tool', tool_call_id: 'execute', content: '{"status":"detached","runId":"host-run"}', toolOutcome } });
     expect(stage.status).toBe('unknown');
-    expect(stage.summary).toBe('Detached — host run may still be running');
+    expect(stage.summary).toBe('Detached. The host run may still be running');
     expect(stage.summary).not.toMatch(/completed|cancelled|stopped/i);
   });
 

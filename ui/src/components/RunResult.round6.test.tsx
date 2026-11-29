@@ -62,7 +62,7 @@ describe('RunResult after round 6', () => {
       mutation: 'applied', mutationAttempted: true, appliedOps: 2, failedOps: 1, correctedOps: 1,
       sideEffectAttempted: true, executionUnknown: false, executions: { runs: 1, failedRuns: 0, studies: 0, runIds: ['r'] },
     })} />);
-    expect(screen.getByText('1 個操作失敗後已在這一回合修正')).toBeInTheDocument();
+    expect(screen.getByText('1 個操作失敗，已在這一輪修正')).toBeInTheDocument();
     expect(screen.getByText('執行了 1 次')).toBeInTheDocument();
   });
 });

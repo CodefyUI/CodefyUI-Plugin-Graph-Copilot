@@ -137,7 +137,7 @@ describe('SettingsView', () => {
     renderSettings({ onChange });
     const box = screen.getByRole('checkbox', { name: 'Learning mode' });
     expect(box).not.toBeChecked();
-    expect(box).toHaveAccessibleDescription(/explains and asks before it edits.*Approvals do not change/);
+    expect(box).toHaveAccessibleDescription(/explains first and asks before it edits.*Approvals work as before/);
     fireEvent.click(box);
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ learningMode: true }));
   });
