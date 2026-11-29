@@ -19,7 +19,7 @@ test('seeded legacy/success/interrupted history resumes without network, edits o
 
   await page.getByRole('button', { name: 'Conversation history', exact: true }).click();
   await page.getByRole('button', { name: 'Resume conversation: Interrupted schema lookup', exact: true }).click();
-  const interrupted = page.getByRole('button', { name: /Interrupted — no result recorded/ });
+  const interrupted = page.getByRole('button', { name: /Interrupted\. No result was recorded/ });
   await expect(interrupted).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop generation', exact: true })).toHaveCount(0);
   // Missing legacy result is a terminal uncertainty, not a perpetual busy row.

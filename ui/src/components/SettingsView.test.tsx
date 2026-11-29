@@ -127,7 +127,19 @@ describe('SettingsView', () => {
     expect(within(connection).getByRole('combobox', { name: /select llm provider/i })).toBeInTheDocument();
     expect(within(connection).getByLabelText('OpenAI API key')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Model' })).getByRole('combobox', { name: 'Model ID' })).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Behavior' })).getByRole('checkbox')).toBeInTheDocument();
+    const behavior = within(screen.getByRole('region', { name: 'Behavior' }));
+    expect(behavior.getAllByRole('checkbox')).toHaveLength(2);
+    expect(behavior.getByRole('checkbox', { name: /Notify when a graph run finishes/ })).toBeInTheDocument();
+  });
+
+  it('R7: Learning mode is off by default, says what it does, and saves when turned on', () => {
+    const onChange = vi.fn();
+    renderSettings({ onChange });
+    const box = screen.getByRole('checkbox', { name: 'Learning mode' });
+    expect(box).not.toBeChecked();
+    expect(box).toHaveAccessibleDescription(/explains first and asks before it edits.*Approvals work as before/);
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ learningMode: true }));
   });
 
   it('associates credential labels with controls and explains blur-save and local privacy', () => {

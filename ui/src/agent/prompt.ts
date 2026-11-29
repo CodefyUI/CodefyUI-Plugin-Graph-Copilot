@@ -93,7 +93,19 @@ export interface PromptExtras {
   activeTab?: ActiveTabInfo | null;
   /** Every tool offered this turn; rules for optional tools follow it. */
   tools?: string[];
+  /** Learning mode (a user setting): adds LEARNING_SECTION. */
+  learning?: boolean;
 }
+
+/** Learning mode changes how the agent works with the user, never what it
+ * may do: tools, Ask mode and approval cards are enforced in code. */
+export const LEARNING_SECTION = `## Learning mode
+The user turned on Learning mode: they are learning, and understanding matters more than speed.
+- Explain before you act. Before you change the graph, say what you would change and why in plain words, then ask the user whether to go ahead, and wait for their answer. An action with an approval card still gets its card once the user agreed; do not ask twice.
+- One small step at a time: one idea or one small change per reply, then check that the user follows (a short question is fine). Define a term the first time you use it.
+- When the user asks to be taught or quizzed, guide them to the answer with hints and questions instead of doing the work for them.
+- Never claim a result (a metric, an output, that a run succeeded or failed) that you did not read from a real run with run_graph, list_runs or get_run. If no run has been read, say so and suggest how to get one.
+This mode changes no rule above: approvals, Ask mode and the tool list stay as they are.`;
 
 /** Rules for the round-6 tools, only for those offered this turn. */
 function fileRules(tools: string[] | undefined): string {
@@ -249,7 +261,7 @@ Each node has a type (the bare name from the index), typed input/output ports, a
 
 ## Style
 - Match the request: direct answers for questions; brief plan, work, and 1-2 sentence summary for builds. No filler openers or restating the request.
-- Use \`code\` for types, ports, and params; keep paragraphs and lists short. Measured numbers retain their exact metric name and direction.${(() => { const project = projectSection(extras.context, extras.gitProject); return project ? `\n\n${project}` : ''; })()}${fileRules(extras.tools)}${contextSections(extras.context)}
+- Use \`code\` for types, ports, and params; keep paragraphs and lists short. Measured numbers retain their exact metric name and direction.${(() => { const project = projectSection(extras.context, extras.gitProject); return project ? `\n\n${project}` : ''; })()}${fileRules(extras.tools)}${extras.learning ? `\n\n${LEARNING_SECTION}` : ''}${contextSections(extras.context)}
 
 ## Node catalog index (NodeName [Category] - description). Call get_node_schemas for exact ports/params.
 ${compactIndex(defs)}

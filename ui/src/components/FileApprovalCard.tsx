@@ -5,6 +5,7 @@ import type { FileApprovalRequest } from '../agent/tools/types';
 import type { MessageKey } from '../i18n';
 import { formatBytes } from '../state/attachments';
 import { ApprovalCard } from './ApprovalCard';
+import { revealInLine, revealInText } from '../agent/visibleText';
 
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
@@ -22,8 +23,11 @@ export function fileApprovalDanger(request: FileApprovalRequest): boolean {
   return false;
 }
 
-export function FileApprovalCard({ request, active, onDecide, t }: Props) {
-  const danger = fileApprovalDanger(request);
+export function FileApprovalCard({ request: raw, active, onDecide, t }: Props) {
+  const danger = fileApprovalDanger(raw);
+  // What the card shows is what is executed: hidden characters (bidi
+  // overrides, zero-width, control) appear as visible <U+XXXX> marks.
+  const request = shown(raw);
   if (request.action === 'save_graph') {
     const title = request.overwrites
       ? t('approve.save.replace.title', { name: request.name, old: request.overwrites })
@@ -58,7 +62,7 @@ export function FileApprovalCard({ request, active, onDecide, t }: Props) {
       {request.agentInstructions && <p className="gcp-approval-warning" role="note">{t('approve.write.agents')}</p>}
       {request.mods && <p className="gcp-approval-warning" role="note">{t('approve.write.mods')}</p>}
       {request.created
-        ? <pre className="gcp-approval-file" aria-label={t('approve.write.content')} data-user-content>{request.content}{new TextEncoder().encode(request.content ?? '').length < request.bytes ? `\n${t('approve.write.cut')}` : ''}</pre>
+        ? <pre className="gcp-approval-file" aria-label={t('approve.write.content')} data-user-content>{request.content}{raw.action === 'project_write' && new TextEncoder().encode(raw.content ?? '').length < raw.bytes ? `\n${t('approve.write.cut')}` : ''}</pre>
         : request.diff
           ? <pre className="gcp-approval-file gcp-approval-diff" aria-label={t('approve.write.diff')} data-user-content>{request.diff.split('\n').map((line, index) => (
             <span key={index} className={line.startsWith('+ ') ? 'gcp-diff-add' : line.startsWith('- ') ? 'gcp-diff-del' : line.startsWith('@@') ? 'gcp-diff-fold' : undefined}>{line}{'\n'}</span>
@@ -67,4 +71,15 @@ export function FileApprovalCard({ request, active, onDecide, t }: Props) {
       <p className="gcp-approval-note">{t('approve.write.note')}</p>
     </ApprovalCard>
   );
+}
+
+/** The request with every user-supplied value made visible. */
+function shown(request: FileApprovalRequest): FileApprovalRequest {
+  if (request.action === 'save_graph') {
+    return { ...request, name: revealInLine(request.name), tab: revealInLine(request.tab), overwrites: request.overwrites === null ? null : revealInLine(request.overwrites) };
+  }
+  if (request.action === 'data_read') return { ...request, path: revealInLine(request.path) };
+  return request.created
+    ? { ...request, path: revealInLine(request.path), content: revealInText(request.content ?? '') }
+    : { ...request, path: revealInLine(request.path), diff: typeof request.diff === 'string' ? revealInText(request.diff) : request.diff };
 }

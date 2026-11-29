@@ -140,7 +140,7 @@ function buildInitialMessages(opts: RunTurnOpts, mode: AgentMode, context: Agent
     }, opts.settings.provider);
   });
   return [
-    { role: 'system', content: buildSystemPrompt(definitions, graph, mode, { context, readOnlyTools, gitProject, activeTab: activeTabInfo(opts.api), tools }) },
+    { role: 'system', content: buildSystemPrompt(definitions, graph, mode, { context, readOnlyTools, gitProject, activeTab: activeTabInfo(opts.api), tools, learning: opts.settings.learningMode === true }) },
     ...safeHistory,
     { role: 'user', content: composeUserContent(withSkills(opts.userText, opts.skills), opts.attachments, opts.settings.provider) },
   ];

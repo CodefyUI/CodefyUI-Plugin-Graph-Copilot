@@ -137,7 +137,7 @@ describe('P7/P9 approval cards', () => {
 
   it('zh-TW text for each card', () => {
     const save = card({ action: 'save_graph', name: 'iris-mlp', inPlace: false, overwrites: null, tab: 'Iris' }, 'zh-TW');
-    expect(screen.getByRole('heading')).toHaveTextContent('存成 iris-mlp？');
+    expect(screen.getByRole('heading')).toHaveTextContent('儲存為 iris-mlp？');
     save.unmount();
     const write = card({ action: 'project_write', path: 'mods/nodes/a.py', created: true, content: 'x', bytes: 1, mods: true, agentInstructions: false }, 'zh-TW');
     expect(screen.getByText(/會在你電腦上執行的程式碼/)).toBeInTheDocument();

@@ -26,6 +26,7 @@ import { MessageBubble } from './MessageBubble';
 import { describeStage, groupTurns } from './turnStages';
 import { RunReattachBanner } from './RunReattachBanner';
 import { maybeRequestNotificationPermission } from './notify';
+import { revealInLine, revealInText } from '../agent/visibleText';
 import type { GraphStats } from './ChatWindow';
 
 // ---------------------------------------------------------------------------
@@ -146,6 +147,27 @@ function starters(mode: AgentMode, graph: GraphStats | undefined, t: (key: Messa
     starter('starter.improve', 'starter.improve.desc', 'starter.improve.prompt'),
     starter('starter.compare', 'starter.compare.desc', 'starter.compare.prompt'),
   ];
+}
+
+/** Teaching starters. Each sends an ordinary user message; one names a host
+ * skill (tutor, explain-graph, debug-with-me) only when the host's skills
+ * list has it, so an older host gets the plain prompt. */
+const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
+  { key: 'starter.learn.stepwise', skill: 'explain-graph' },
+  { key: 'starter.learn.teach', skill: 'tutor' },
+  { key: 'starter.learn.runFailed', skill: 'debug-with-me' },
+  { key: 'starter.learn.quiz', skill: 'tutor' },
+];
+
+export function learnStarters(
+  skills: ReadonlyArray<{ name: string }> | null | undefined,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+): Array<{ label: string; prompt: string }> {
+  const names = new Set((skills ?? []).map((skill) => skill.name));
+  return LEARN_STARTERS.map(({ key, skill }) => {
+    const prompt = t(`${key}.prompt` as MessageKey);
+    return { label: t(key as MessageKey), prompt: names.has(skill) ? `${prompt} ${t('starter.learn.skill', { skill })}` : prompt };
+  });
 }
 
 /** Which tab an approval applies to; a warning when Copilot opened it. */
@@ -643,6 +665,17 @@ export function ChatView({
                 ))}
               </div>
             )}
+            {ready && (
+              <div className="gcp-learn-starters" role="group" aria-label={t('starter.learn')}>
+                <span className="gcp-learn-starters-label" aria-hidden="true">{t('starter.learn')}</span>
+                {learnStarters(agentContext?.skills, t).map((starter) => (
+                  <button key={starter.label} type="button" className="gcp-learn-starter" onClick={() => {
+                    setInput(starter.prompt);
+                    textareaRef.current?.focus();
+                  }}>{starter.label}</button>
+                ))}
+              </div>
+            )}
             {prevCount > 0 && (
               <button className="gcp-welcome-history" onClick={onOpenHistory} aria-label={t('chat.previous.aria')}>
                 <ClockIcon />
@@ -729,9 +762,9 @@ export function ChatView({
             title={plural(commitApproval.files.length, 'approve.commit.title.one', 'approve.commit.title.many')}
             confirmLabel={plural(commitApproval.files.length, 'approve.commit.confirm.one', 'approve.commit.confirm.many')}
             cancelLabel={t('common.cancel')} onDecide={run.decide}>
-            <p className="gcp-approval-lead">{commitApproval.message}</p>
+            <p className="gcp-approval-lead">{revealInText(commitApproval.message)}</p>
             <ul className="gcp-approval-list gcp-commit-files" aria-label={t('approve.commit.files')}>
-              {commitApproval.files.map((file) => <li key={file.path}><code>{file.path}</code> <span>{file.status}</span></li>)}
+              {commitApproval.files.map((file) => <li key={file.path}><code>{revealInLine(file.path)}</code> <span>{file.status}</span></li>)}
             </ul>
             <p className="gcp-approval-warning">{t('approve.commit.warning')}</p>
           </ApprovalCard>

@@ -597,6 +597,15 @@ export function SettingsView({
               {t('settings.notify')}
             </label>
           </div>
+          <div className="gcp-field">
+            <label htmlFor="gcp-learning-mode">
+              <input id="gcp-learning-mode" type="checkbox" checked={settings.learningMode === true}
+                onChange={(e) => updateSettings({ learningMode: e.target.checked })}
+                aria-describedby="gcp-learning-mode-hint" />
+              {t('settings.learning')}
+            </label>
+            <p id="gcp-learning-mode-hint" className="gcp-field-hint">{t('settings.learning.hint')}</p>
+          </div>
         </div>
       </section>
     </div>
