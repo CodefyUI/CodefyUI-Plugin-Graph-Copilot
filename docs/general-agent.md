@@ -73,9 +73,21 @@ Large results are cut, and the cut is marked: skill text and files at 64 KB, dif
 
 `project_commit` lists every file on the approval card. It stages only those paths (never "add all"), refuses `.env` files and files git ignores, refuses files that are only partly staged (finish or discard the staging in the Source Control tab first), refuses during a merge, rebase or conflict, and checks the files again after you approve. It never pushes, pulls or switches branches; do those in CodefyUI's Source Control tab.
 
+## 0.7.1
+
+Fixes from an independent review of 0.7.0.
+
+**A card cannot be imitated.** A file that literally contains the text `<U+200B>` used to look exactly like a file that contains that hidden character. Now a `<` followed by `U+` in content is itself shown as the mark `<U+003C>`, so every `<U+` on a card starts a mark and two different files never show the same card. This applies to every card field: new file, diff, data read, save (name, tab, replaced graph), commit (message, paths, statuses), and the tab and graph names on run, study and clear cards. A commit message keeps its line breaks.
+
+**Hidden characters are chosen by Unicode property.** Shown as marks, and refused in a write path: controls, format characters (bidirectional controls, zero-width characters, tag characters, interlinear annotation), every default-ignorable code point (variation selectors, the combining grapheme joiner, Hangul fillers), line and paragraph separators, every space other than the ASCII space, private-use, unassigned and lone surrogate code points, and U+2800 (a blank Braille pattern). Tab and newline are kept in file content, diffs and commit messages. A path with a zero-width joiner or variation selector (part of many emoji) or a non-ASCII space is now refused.
+
+**Links.** The link text and the host after it are isolated from each other's text direction, so a right-to-left override in the text cannot draw `gro.evil.com` as `moc.live.org`; hidden characters in link text are shown as marks. The host is left out only when the text is exactly the URL's origin and path with no user name, query or fragment: `https://good.example@evil.example` shows `(evil.example)`, and a non-ASCII host is shown as punycode. A user name is dropped from the link, and a URL that does not parse is left as text. Images are still never loaded.
+
+**Teaching starters name only the built-in skill.** The host lists one skill per name, and a project, user or plugin skill of the same name takes the built-in one's place. A starter now asks for `tutor`, `explain-graph` or `debug-with-me` only when the skill of that name in use is the built-in one, so a cloned project's own `tutor` is never asked for by a starter.
+
 ## 0.7.0
 
-**What a card shows is what happens.** A new file is written only when the approval card can show all of it (up to 64 KB), and a change to an existing file only when it fits in a line diff; otherwise the write is refused before any card, and the model is told to split the file or make a smaller change. A write path that contains a control, bidirectional or zero-width character is refused. On every card (file, diff, data read, save, commit) such characters in a path, name, file, diff or commit message appear as visible marks like `<U+202E>`, so text cannot be drawn in a different order than it runs.
+**What a card shows is what happens.** A new file is written only when the approval card can show all of it (up to 65,536 characters, counted as JavaScript string length), and a change to an existing file only when it fits in a line diff; otherwise the write is refused before any card, and the model is told to split the file or make a smaller change. A write path that contains a control, bidirectional or zero-width character is refused. On every card (file, diff, data read, save, commit) such characters in a path, name, file, diff or commit message appear as visible marks like `<U+202E>`, so text cannot be drawn in a different order than it runs.
 
 **Links show where they go.** In a reply, a link whose text is not its own URL is followed by the host it opens, in plain text: `the docs (attacker.example)`. Images are still never loaded.
 
