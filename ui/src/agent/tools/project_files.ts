@@ -192,7 +192,8 @@ export const projectWriteFileTool: ToolDefinition = {
       ctx.fail(`The new file is ${content.length} characters; the approval card shows at most ${CARD_CONTENT_LIMIT}, and a file is written only when the user can see all of it. Split it into smaller files. Nothing was written.`);
       return;
     }
-    if (before !== null && before !== content && diff === null) {
+    // A change whose diff has no added or removed line would show nothing.
+    if (before !== null && before !== content && (diff === null || !/^[+-] /m.test(diff))) {
       ctx.fail(`The change to "${path}" is too large to show as a line diff on the approval card, and a file is written only when the user can see the change. Make a smaller change. Nothing was written.`);
       return;
     }

@@ -99,3 +99,15 @@ describe('R7x: shown text is injective', () => {
     expect(seen.size).toBeGreaterThan(100_000);
   });
 });
+
+describe('R7x S1: a line-ending change is a visible change on the card', () => {
+  it('CRLF to LF, a lone CR and a trailing newline each show a changed line', async () => {
+    const { lineDiff } = await import('./projectFiles');
+    expect(revealInText(lineDiff('a\r\nb\r\n', 'a\nb\n')!)).toBe('- a<U+000D>\n- b<U+000D>\n+ a\n+ b\n  ');
+    expect(revealInText(lineDiff('x = 1\n', 'x = 1\r# y\n')!)).toBe('- x = 1\n+ x = 1<U+000D># y\n  ');
+    expect(lineDiff('a\n', 'a')).toMatch(/^[+-] /m);
+    for (const [before, after] of [['a\r\n', 'a\n'], ['a', 'a\n'], [`${String.fromCodePoint(0xfeff)}a`, 'a'], ['é', 'é']]) {
+      expect(lineDiff(before, after)).toMatch(/^[+-] /m);
+    }
+  });
+});

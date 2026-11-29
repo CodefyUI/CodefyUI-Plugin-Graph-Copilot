@@ -195,10 +195,13 @@ export function readNeedsApproval(path: string): boolean {
 export const DIFF_LINE_LIMIT = 4000;
 
 /** `+`/`-`/` ` lines from a longest-common-subsequence diff, with unchanged
- * runs longer than six lines folded. Null when the inputs are too large. */
+ * runs longer than six lines folded. Null when the inputs are too large.
+ * Lines are split on LF only: a carriage return stays in its line, where the
+ * card shows it as <U+000D>, so a change of line endings (CRLF to LF) or a
+ * stray CR is a visible changed line, not an empty-looking diff. */
 export function lineDiff(before: string, after: string): string | null {
-  const a = before.replace(/\r\n?/g, '\n').split('\n');
-  const b = after.replace(/\r\n?/g, '\n').split('\n');
+  const a = before.split('\n');
+  const b = after.split('\n');
   if (a.length > DIFF_LINE_LIMIT || b.length > DIFF_LINE_LIMIT || a.length * b.length > 4_000_000) return null;
   const n = a.length; const m = b.length;
   const table: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
