@@ -150,8 +150,11 @@ function starters(mode: AgentMode, graph: GraphStats | undefined, t: (key: Messa
 }
 
 /** Teaching starters. Each sends an ordinary user message; one names a host
- * skill (tutor, explain-graph, debug-with-me) only when the host's skills
- * list has it, so an older host gets the plain prompt. */
+ * skill (tutor, explain-graph, debug-with-me) only when the skill of that
+ * name in use is the host's built-in one. The agent context lists only the
+ * skills in use (a project, user or plugin skill of the same name shadows the
+ * built-in one, and `load_skill` resolves by name), so a cloned project's own
+ * `tutor` is never named by a starter; an older host gets the plain prompt. */
 const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
   { key: 'starter.learn.stepwise', skill: 'explain-graph' },
   { key: 'starter.learn.teach', skill: 'tutor' },
@@ -160,10 +163,10 @@ const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
 ];
 
 export function learnStarters(
-  skills: ReadonlyArray<{ name: string }> | null | undefined,
+  skills: ReadonlyArray<{ name: string; source: string }> | null | undefined,
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
 ): Array<{ label: string; prompt: string }> {
-  const names = new Set((skills ?? []).map((skill) => skill.name));
+  const names = new Set((skills ?? []).filter((skill) => skill.source === 'builtin').map((skill) => skill.name));
   return LEARN_STARTERS.map(({ key, skill }) => {
     const prompt = t(`${key}.prompt` as MessageKey);
     return { label: t(key as MessageKey), prompt: names.has(skill) ? `${prompt} ${t('starter.learn.skill', { skill })}` : prompt };
