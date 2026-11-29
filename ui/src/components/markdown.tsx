@@ -8,11 +8,13 @@
  * stays inert. Images are never loaded: `![alt](url)` becomes link text,
  * because a remote image URL is a way to carry data out in its query string.
  * Links open in a new tab without an opener, show their full URL on hover
- * and, when the text is not the URL, the host they go to in plain text. Emphasis parsing is deliberately conservative (delimiters must
+ * and, unless the text is exactly the URL's origin and path, the host they go
+ * to in plain text (see SafeLink). Emphasis parsing is deliberately conservative (delimiters must
  * sit on word boundaries) to avoid mangling identifiers like 2*3*4.
  */
 
 import React from 'react';
+import { revealInLine } from '../agent/visibleText';
 
 // ---------------------------------------------------------------------------
 // Inline parsing (code > link > bold > italic, recursive for nesting)
@@ -27,20 +29,41 @@ const IMAGE_RE = /!\[([^\]\n]{0,512})\]\(([^)\s]{1,2048})\)/g;
 const LINK_RE = /\[([^\]\n]{1,512})\]\(([^)\s]{1,2048})\)/g;
 const SAFE_URL = /^https?:\/\//i;
 
-/** The host a link goes to, for display; null when the URL does not parse. */
-function linkHost(href: string): string | null {
-  try { return new URL(href).host || null; } catch { return null; }
+/** A link's parsed URL with any user name and password removed, or null
+ * when it does not parse (then the link is left as inert text). */
+function parseLink(href: string): URL | null {
+  let url: URL;
+  try { url = new URL(href); } catch { return null; }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:' || !url.host) return null;
+  url.username = '';
+  url.password = '';
+  return url;
 }
 
-/** A link whose text is not its own URL also shows, as plain text, the host
- * it goes to: a reply cannot dress https://attacker.example/?q=<data> up as
- * "the CodefyUI docs" with the target visible only on hover. */
-function SafeLink({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
-  const host = label.trim() === href ? null : linkHost(href);
+/** Whether the visible text is exactly the URL's own origin and path, with
+ * nothing else in the URL: only then is the host already plain to see. A
+ * user name (https://good.example@evil.example), a non-ASCII host (shown
+ * as punycode), a query or a fragment all get the host shown. */
+function labelIsUrl(label: string, href: string, url: URL): boolean {
+  const original = new URL(href);
+  if (original.username || original.password || url.search || url.hash) return false;
+  const shown = label.trim();
+  return shown === url.origin + url.pathname || (url.pathname === '/' && shown === url.origin);
+}
+
+/** A link opens in a new tab without an opener. Unless its text is exactly
+ * its own origin and path, it also shows, as plain text, the host it goes
+ * to: a reply cannot dress https://attacker.example/?q=<data> up as "the
+ * CodefyUI docs" with the target visible only on hover. The text and the
+ * host are isolated from each other's direction, and hidden characters in
+ * the text are shown as marks, so a right-to-left override in the text
+ * cannot reverse how the host is drawn. */
+function SafeLink({ url, href, children, label }: { url: URL; href: string; children: string; label: string }) {
+  const host = labelIsUrl(label, href, url) ? null : url.host;
   return (
     <>
-      <a href={href} target="_blank" rel="noopener noreferrer" title={href}>{children}</a>
-      {host && <span className="gcp-md-linkhost">{` (${host})`}</span>}
+      <a href={url.href} target="_blank" rel="noopener noreferrer" title={url.href}><bdi>{revealInLine(children)}</bdi></a>
+      {host && <bdi dir="ltr" className="gcp-md-linkhost">{` (${host})`}</bdi>}
     </>
   );
 }
@@ -67,14 +90,16 @@ const RULES: Array<[RegExp, Rule]> = [
     const href = m[2];
     const label = m[1].trim() || href;
     // Never an <img>: a link the user may choose to open.
-    return { index: m.index, length: m[0].length, node: (key) => SAFE_URL.test(href)
-      ? <SafeLink key={key} href={href} label={label}>{`[image: ${label}]`}</SafeLink> : m[0] };
+    const url = SAFE_URL.test(href) ? parseLink(href) : null;
+    return { index: m.index, length: m[0].length, node: (key) => url
+      ? <SafeLink key={key} url={url} href={href} label={label}>{`[image: ${label}]`}</SafeLink> : m[0] };
   }],
   [LINK_RE, (m) => {
     const href = m[2];
-    return { index: m.index, length: m[0].length, node: (key) => SAFE_URL.test(href)
-      ? <SafeLink key={key} href={href} label={m[1]}>{m[1]}</SafeLink>
-      : m[0] }; // unsafe protocol -> keep the raw text inert
+    const url = SAFE_URL.test(href) ? parseLink(href) : null;
+    return { index: m.index, length: m[0].length, node: (key) => url
+      ? <SafeLink key={key} url={url} href={href} label={m[1]}>{m[1]}</SafeLink>
+      : m[0] }; // unsafe protocol or a URL that does not parse -> inert text
   }],
   [BOLD_RE, (m) => ({ index: m.index, length: m[0].length, node: (key) => <strong key={key}>{parseInline(m[1])}</strong> })],
   [ITALIC_RE, (m) => ({ index: m.index, length: m[0].length, prefix: m[1], node: (key) => <em key={key}>{parseInline(m[2])}</em> })],

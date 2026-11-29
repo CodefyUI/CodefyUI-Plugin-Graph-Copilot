@@ -155,10 +155,11 @@ const extension = (name: string): string => {
  * syntax check too: no absolute paths, backslashes, empty or dot segments. */
 export function writeRefusal(path: string): string | null {
   if (!path || path.length > 1024 || path.includes('\\') || path.startsWith('/') || /^[a-zA-Z]:/.test(path)) return 'The path must be a project-relative path with "/" separators.';
-  // A control, bidirectional or zero-width character makes the card show a
-  // different name than the file that is written (mods/nodes/x<U+202E>nosj.py
-  // reads as a .json preset).
-  if (hasHiddenInLine(path)) return 'The path contains a control, bidirectional or zero-width character.';
+  // A hidden character (control, bidirectional, zero-width, variation
+  // selector, filler, non-ASCII space; see visibleText.ts) makes the card show
+  // a different name than the file that is written
+  // (mods/nodes/x<U+202E>nosj.py reads as a .json preset).
+  if (hasHiddenInLine(path)) return 'The path contains a hidden character (a control, bidirectional, zero-width or other invisible character, or a space other than the ASCII space).';
   const parts = path.split('/');
   if (parts.some((part) => !part || part === '.' || part === '..' || part.includes(':'))) return 'The path has an empty, "." or ".." segment.';
   const ext = extension(parts[parts.length - 1]);
@@ -194,10 +195,13 @@ export function readNeedsApproval(path: string): boolean {
 export const DIFF_LINE_LIMIT = 4000;
 
 /** `+`/`-`/` ` lines from a longest-common-subsequence diff, with unchanged
- * runs longer than six lines folded. Null when the inputs are too large. */
+ * runs longer than six lines folded. Null when the inputs are too large.
+ * Lines are split on LF only: a carriage return stays in its line, where the
+ * card shows it as <U+000D>, so a change of line endings (CRLF to LF) or a
+ * stray CR is a visible changed line, not an empty-looking diff. */
 export function lineDiff(before: string, after: string): string | null {
-  const a = before.replace(/\r\n?/g, '\n').split('\n');
-  const b = after.replace(/\r\n?/g, '\n').split('\n');
+  const a = before.split('\n');
+  const b = after.split('\n');
   if (a.length > DIFF_LINE_LIMIT || b.length > DIFF_LINE_LIMIT || a.length * b.length > 4_000_000) return null;
   const n = a.length; const m = b.length;
   const table: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));

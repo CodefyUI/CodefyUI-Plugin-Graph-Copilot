@@ -2,7 +2,8 @@ import type { GraphOp } from '../src/types/codefyui';
 import type { WireToolCall } from '../src/llm/client';
 
 export type ScenarioId = 'skills' | 'ask' | 'edit' | 'partial-error' | 'http-error' | 'pending' | 'clear' | 'invalid-validation' | 'unavailable-validation' | 'seed' | 'native-run' | 'native-run-reservation' | 'ask-run' | 'ask-experiments' | 'ask-optimizer' | 'ask-run-history' | 'setup-required' | 'empty-graph' | 'unavailable-context' | 'lab-evidence'
-  | 'r6-save' | 'r6-save-replace' | 'r6-write-mods' | 'r6-write-agents' | 'r6-read-data' | 'r6-reasoning' | 'r6-corrected' | 'r6-model-error';
+  | 'r6-save' | 'r6-save-replace' | 'r6-write-mods' | 'r6-write-agents' | 'r6-read-data' | 'r6-reasoning' | 'r6-corrected' | 'r6-model-error'
+  | 'r7-bidi-link';
 
 export interface ChatReply {
   text: string;
@@ -155,6 +156,13 @@ export const SCENARIOS: Scenario[] = [
     id: 'ask', label: 'Successful ask', mode: 'ask', validation: 'actual',
     prompt: 'Explain what my current graph does without changing it.',
     replies: [{ text: 'Your graph starts the sample pipeline, loads **Dataset** with a batch size of `16`, and sends its images to **Preview**. No graph changes were made.\n\n- Start sends the trigger.\n- Dataset supplies the sample images.\n- Preview shows the images; it does not train a model.' }],
+  },
+  {
+    // A right-to-left override at the end of a link label (written as an
+    // escape: the source holds no such character).
+    id: 'r7-bidi-link', label: 'R7: a bidi override in a link label', mode: 'ask', validation: 'actual',
+    prompt: 'Where are the docs?',
+    replies: [{ text: 'See [Docs\u202E](https://gro.evil.com) for details.' }],
   },
   {
     id: 'edit', label: 'Edit with schemas and validation', mode: 'edit', validation: 'actual',

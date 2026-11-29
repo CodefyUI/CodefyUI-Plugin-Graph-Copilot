@@ -41,9 +41,12 @@ describe('R7: hidden characters are visible', () => {
   });
 
   it('a new file and its path show hidden characters', () => {
-    card({ action: 'project_write', path: `notes/a${ZWSP}.md`, created: true, content: `ok${RLO}`, bytes: 6, mods: false, agentInstructions: false });
+    // bytes is the content's real UTF-8 size (5), so the card has no reason
+    // to add its truncation note; a wrong size here used to add it silently.
+    const content = `ok${RLO}`;
+    card({ action: 'project_write', path: `notes/a${ZWSP}.md`, created: true, content, bytes: new TextEncoder().encode(content).length, mods: false, agentInstructions: false });
     expect(screen.getByRole('heading').textContent).toContain('<U+200B>');
-    expect(screen.getByLabelText('New file content').textContent).toContain('ok<U+202E>');
+    expect(screen.getByLabelText('New file content').textContent).toBe('ok<U+202E>');
   });
 
   it('a data read and a save show hidden characters in the path and names', () => {

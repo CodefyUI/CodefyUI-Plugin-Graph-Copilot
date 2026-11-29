@@ -150,8 +150,11 @@ function starters(mode: AgentMode, graph: GraphStats | undefined, t: (key: Messa
 }
 
 /** Teaching starters. Each sends an ordinary user message; one names a host
- * skill (tutor, explain-graph, debug-with-me) only when the host's skills
- * list has it, so an older host gets the plain prompt. */
+ * skill (tutor, explain-graph, debug-with-me) only when the skill of that
+ * name in use is the host's built-in one. The agent context lists only the
+ * skills in use (a project, user or plugin skill of the same name shadows the
+ * built-in one, and `load_skill` resolves by name), so a cloned project's own
+ * `tutor` is never named by a starter; an older host gets the plain prompt. */
 const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
   { key: 'starter.learn.stepwise', skill: 'explain-graph' },
   { key: 'starter.learn.teach', skill: 'tutor' },
@@ -160,10 +163,10 @@ const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
 ];
 
 export function learnStarters(
-  skills: ReadonlyArray<{ name: string }> | null | undefined,
+  skills: ReadonlyArray<{ name: string; source: string }> | null | undefined,
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
 ): Array<{ label: string; prompt: string }> {
-  const names = new Set((skills ?? []).map((skill) => skill.name));
+  const names = new Set((skills ?? []).filter((skill) => skill.source === 'builtin').map((skill) => skill.name));
   return LEARN_STARTERS.map(({ key, skill }) => {
     const prompt = t(`${key}.prompt` as MessageKey);
     return { label: t(key as MessageKey), prompt: names.has(skill) ? `${prompt} ${t('starter.learn.skill', { skill })}` : prompt };
@@ -182,8 +185,8 @@ function TargetLine({ target, t }: { target?: ApprovalTarget; t: (key: MessageKe
   return (
     <>
       <p className="gcp-approval-target">
-        {target.tab ? withData(t('approve.target', { tab: '\u0000' }), target.tab) : t('approve.target.canvas')}
-        {target.graph ? <span className="gcp-approval-target-graph"> · <span data-user-content>{target.graph}</span></span> : null}
+        {target.tab ? withData(t('approve.target', { tab: '\u0000' }), revealInLine(target.tab)) : t('approve.target.canvas')}
+        {target.graph ? <span className="gcp-approval-target-graph"> · <span data-user-content>{revealInLine(target.graph)}</span></span> : null}
       </p>
       {target.openedThisTurn && <p className="gcp-approval-opened" role="note">{t('approve.target.opened')}</p>}
     </>
@@ -762,9 +765,9 @@ export function ChatView({
             title={plural(commitApproval.files.length, 'approve.commit.title.one', 'approve.commit.title.many')}
             confirmLabel={plural(commitApproval.files.length, 'approve.commit.confirm.one', 'approve.commit.confirm.many')}
             cancelLabel={t('common.cancel')} onDecide={run.decide}>
-            <p className="gcp-approval-lead">{revealInText(commitApproval.message)}</p>
+            <p className="gcp-approval-lead gcp-approval-message" data-user-content>{revealInText(commitApproval.message)}</p>
             <ul className="gcp-approval-list gcp-commit-files" aria-label={t('approve.commit.files')}>
-              {commitApproval.files.map((file) => <li key={file.path}><code>{revealInLine(file.path)}</code> <span>{file.status}</span></li>)}
+              {commitApproval.files.map((file) => <li key={file.path}><code data-user-content>{revealInLine(file.path)}</code> <span>{revealInLine(file.status)}</span></li>)}
             </ul>
             <p className="gcp-approval-warning">{t('approve.commit.warning')}</p>
           </ApprovalCard>

@@ -94,7 +94,7 @@ export const zhTW: Record<MessageKey, string> = {
   'approve.target.canvas': '套用在目前的畫布',
   'approve.target.opened': 'Copilot 在這一輪開了這個分頁，它可能不是你原本在看的那張圖。',
   'approve.remove.title': '要移除 {count} 個節點嗎？',
-  'approve.remove.body': '這次修改會從圖上 {total} 個節點中移除 {count} 個，連同它們的連線。這是一個復原步驟，沒有其他自動還原的方式。',
+  'approve.remove.body': '這次修改會從圖上 {total} 個節點中移除 {count} 個，連同它們的連線。按一次復原就能還原；除此之外不會自動還原。',
   'approve.remove.confirm': '移除 {count} 個節點',
   'approve.clear.title': '要清空目前的圖嗎？',
   'approve.clear.body': '這會移除 {nodes} 個節點和 {edges} 條連線，不會自動復原。',

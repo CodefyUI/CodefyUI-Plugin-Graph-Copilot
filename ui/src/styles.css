@@ -545,7 +545,7 @@
 /* Markdown blocks inside assistant bubbles */
 .gcp-bubble .gcp-md-p { margin: 0 0 8px; }
 .gcp-bubble .gcp-md-p:last-child { margin-bottom: 0; }
-.gcp-bubble .gcp-md-linkhost { color: var(--gcp-muted); font-size: 0.92em; }
+.gcp-bubble .gcp-md-linkhost { color: var(--gcp-muted); font-size: 0.92em; unicode-bidi: isolate; direction: ltr; }
 .gcp-md-h1, .gcp-md-h2, .gcp-md-h3 {
   font-weight: 600;
   color: var(--gcp-text);
@@ -2366,6 +2366,10 @@
 .gcp-approval-body:focus-visible { outline: 2px solid var(--gcp-focus); outline-offset: 2px; }
 .gcp-approval-body p { margin: 0; flex-shrink: 0; }
 .gcp-approval-lead { color: var(--gcp-text); font-size: var(--gcp-tier-body); }
+/* A commit message keeps its lines: subject and body are not run together. */
+.gcp-approval-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* User data on a card cannot reorder the sentence around it. */
+.gcp-approval [data-user-content] { unicode-bidi: isolate; }
 .gcp-approval-facts { color: var(--gcp-muted); font-variant-numeric: tabular-nums; }
 .gcp-approval-note { color: var(--gcp-muted); }
 .gcp-approval-warning { color: var(--gcp-dim); }
