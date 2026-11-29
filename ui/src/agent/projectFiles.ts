@@ -8,6 +8,7 @@
 import type { CodefyUIPluginAPI } from '../types/codefyui';
 import { hostError, type HostResult } from './hostContext';
 import { isRecord } from './toolGuards';
+import { hasHiddenInLine } from './visibleText';
 
 export const AGENT_API_VERSION = 7;
 
@@ -154,6 +155,10 @@ const extension = (name: string): string => {
  * syntax check too: no absolute paths, backslashes, empty or dot segments. */
 export function writeRefusal(path: string): string | null {
   if (!path || path.length > 1024 || path.includes('\\') || path.startsWith('/') || /^[a-zA-Z]:/.test(path)) return 'The path must be a project-relative path with "/" separators.';
+  // A control, bidirectional or zero-width character makes the card show a
+  // different name than the file that is written (mods/nodes/x<U+202E>nosj.py
+  // reads as a .json preset).
+  if (hasHiddenInLine(path)) return 'The path contains a control, bidirectional or zero-width character.';
   const parts = path.split('/');
   if (parts.some((part) => !part || part === '.' || part === '..' || part.includes(':'))) return 'The path has an empty, "." or ".." segment.';
   const ext = extension(parts[parts.length - 1]);

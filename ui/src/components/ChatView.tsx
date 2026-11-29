@@ -26,6 +26,7 @@ import { MessageBubble } from './MessageBubble';
 import { describeStage, groupTurns } from './turnStages';
 import { RunReattachBanner } from './RunReattachBanner';
 import { maybeRequestNotificationPermission } from './notify';
+import { revealInLine, revealInText } from '../agent/visibleText';
 import type { GraphStats } from './ChatWindow';
 
 // ---------------------------------------------------------------------------
@@ -729,9 +730,9 @@ export function ChatView({
             title={plural(commitApproval.files.length, 'approve.commit.title.one', 'approve.commit.title.many')}
             confirmLabel={plural(commitApproval.files.length, 'approve.commit.confirm.one', 'approve.commit.confirm.many')}
             cancelLabel={t('common.cancel')} onDecide={run.decide}>
-            <p className="gcp-approval-lead">{commitApproval.message}</p>
+            <p className="gcp-approval-lead">{revealInText(commitApproval.message)}</p>
             <ul className="gcp-approval-list gcp-commit-files" aria-label={t('approve.commit.files')}>
-              {commitApproval.files.map((file) => <li key={file.path}><code>{file.path}</code> <span>{file.status}</span></li>)}
+              {commitApproval.files.map((file) => <li key={file.path}><code>{revealInLine(file.path)}</code> <span>{file.status}</span></li>)}
             </ul>
             <p className="gcp-approval-warning">{t('approve.commit.warning')}</p>
           </ApprovalCard>
