@@ -4,6 +4,19 @@ All notable changes to Copilot (plugin id `graph-copilot`). Versions follow `cdu
 
 ## [Unreleased]
 
+For 0.7.0 (the version fields already say 0.7.0). A security pass over what approval cards and replies show, and a first teaching mode. Details: [docs/general-agent.md](docs/general-agent.md#070).
+
+### Security
+
+- **A project file is written only when the card shows all of it.** A new file longer than the card's 64 KB, or a change too large for a line diff, was approved with the rest unseen; both are now refused before any card, and the model is asked to split the file or make a smaller change.
+- **Hidden characters are visible on approval cards and refused in write paths.** Bidirectional overrides, zero-width and control characters could make a card show another name or another order of code than what is written (`mods/nodes/x<U+202E>nosj.py` read as a `.json` preset; a Trojan Source diff). Write paths containing one are refused; file, diff, data-read, save and commit cards show each as a `<U+XXXX>` mark.
+- **A link whose text is not its URL shows its host** in plain text after the link, so a reply cannot dress an address that carries conversation data up as a harmless label with the target visible only on hover.
+
+### Added
+
+- **Teaching starters.** The empty conversation has a Learn line: explain this graph step by step, teach me rather than do it, why did my run fail, quiz me (English and Traditional Chinese). A prompt asks for the host's `tutor`, `explain-graph` or `debug-with-me` skill only when the host lists it.
+- **Learning mode** (Settings > Behavior, off by default) adds one section to the system prompt: explain and ask before editing, one small step at a time, never claim a result not read from a real run. Tools, Ask mode and approvals are unchanged.
+
 ## [0.6.0]
 
 Fixes from testing with real models, and the tools CodefyUI 3.5.0 (plugin API 7) makes possible. Older hosts keep working; the new tools are not offered there. Details: [docs/general-agent.md](docs/general-agent.md#060).

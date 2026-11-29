@@ -73,6 +73,14 @@ Large results are cut, and the cut is marked: skill text and files at 64 KB, dif
 
 `project_commit` lists every file on the approval card. It stages only those paths (never "add all"), refuses `.env` files and files git ignores, refuses files that are only partly staged (finish or discard the staging in the Source Control tab first), refuses during a merge, rebase or conflict, and checks the files again after you approve. It never pushes, pulls or switches branches; do those in CodefyUI's Source Control tab.
 
+## 0.7.0
+
+**What a card shows is what happens.** A new file is written only when the approval card can show all of it (up to 64 KB), and a change to an existing file only when it fits in a line diff; otherwise the write is refused before any card, and the model is told to split the file or make a smaller change. A write path that contains a control, bidirectional or zero-width character is refused. On every card (file, diff, data read, save, commit) such characters in a path, name, file, diff or commit message appear as visible marks like `<U+202E>`, so text cannot be drawn in a different order than it runs.
+
+**Links show where they go.** In a reply, a link whose text is not its own URL is followed by the host it opens, in plain text: `the docs (attacker.example)`. Images are still never loaded.
+
+**Learning.** The empty conversation has a **Learn** line: *Explain this graph step by step*, *Teach me, do not just do it*, *Why did my run fail?* and *Quiz me on this graph*. A click puts the prompt in the message box; you send it. When the host lists a `tutor`, `explain-graph` or `debug-with-me` skill, the prompt asks for it; otherwise it does not mention one. **Settings > Behavior > Learning mode** (off by default) adds one section to the system prompt: explain and ask before editing, one small step at a time, guide rather than do the work when asked to teach or quiz, and never claim a result that was not read from a real run. It changes no tool, Ask mode rule or approval.
+
 ## 0.6.0
 
 Changes after testing with real models (Codex and a local reasoning model through Ollama).

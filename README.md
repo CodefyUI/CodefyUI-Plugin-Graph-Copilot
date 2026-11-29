@@ -87,7 +87,7 @@ For study design, metric selection, portable evidence, reproducibility, and resp
 cdui plugin install CodefyUI/CodefyUI-Plugin-Graph-Copilot
 ```
 
-This unpinned command installs the latest merged `main` commit, including the prebuilt UI (**0.6.0**). Existing users must update explicitly:
+This unpinned command installs the latest merged `main` commit, including the prebuilt UI (**0.7.0**). Existing users must update explicitly:
 
 ```bash
 cdui plugin update graph-copilot
@@ -232,7 +232,7 @@ Experiment Lab 不會把候選圖開到畫布上（有 workspace API 的主程�
 cdui plugin install CodefyUI/CodefyUI-Plugin-Graph-Copilot
 ```
 
-此未指定 ref 的指令會安裝最新已合併的 `main` commit，包含預編譯 UI（**0.6.0**）。既有使用者需明確更新：
+此未指定 ref 的指令會安裝最新已合併的 `main` commit，包含預編譯 UI（**0.7.0**）。既有使用者需明確更新：
 
 ```bash
 cdui plugin update graph-copilot
