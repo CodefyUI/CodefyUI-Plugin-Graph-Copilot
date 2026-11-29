@@ -7,7 +7,8 @@
  * built as React nodes — no dangerouslySetInnerHTML — so raw HTML in the text
  * stays inert. Images are never loaded: `![alt](url)` becomes link text,
  * because a remote image URL is a way to carry data out in its query string.
- * Links open in a new tab without an opener and show their full URL on hover. Emphasis parsing is deliberately conservative (delimiters must
+ * Links open in a new tab without an opener, show their full URL on hover
+ * and, when the text is not the URL, the host they go to in plain text. Emphasis parsing is deliberately conservative (delimiters must
  * sit on word boundaries) to avoid mangling identifiers like 2*3*4.
  */
 
@@ -26,8 +27,22 @@ const IMAGE_RE = /!\[([^\]\n]{0,512})\]\(([^)\s]{1,2048})\)/g;
 const LINK_RE = /\[([^\]\n]{1,512})\]\(([^)\s]{1,2048})\)/g;
 const SAFE_URL = /^https?:\/\//i;
 
-function SafeLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" title={href}>{children}</a>;
+/** The host a link goes to, for display; null when the URL does not parse. */
+function linkHost(href: string): string | null {
+  try { return new URL(href).host || null; } catch { return null; }
+}
+
+/** A link whose text is not its own URL also shows, as plain text, the host
+ * it goes to: a reply cannot dress https://attacker.example/?q=<data> up as
+ * "the CodefyUI docs" with the target visible only on hover. */
+function SafeLink({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
+  const host = label.trim() === href ? null : linkHost(href);
+  return (
+    <>
+      <a href={href} target="_blank" rel="noopener noreferrer" title={href}>{children}</a>
+      {host && <span className="gcp-md-linkhost">{` (${host})`}</span>}
+    </>
+  );
 }
 const BOLD_RE = /\*\*([^\n]{1,2048}?)\*\*/g;
 // Opening * must follow start/whitespace/'('; content must not start or end
@@ -53,12 +68,12 @@ const RULES: Array<[RegExp, Rule]> = [
     const label = m[1].trim() || href;
     // Never an <img>: a link the user may choose to open.
     return { index: m.index, length: m[0].length, node: (key) => SAFE_URL.test(href)
-      ? <SafeLink key={key} href={href}>{`[image: ${label}]`}</SafeLink> : m[0] };
+      ? <SafeLink key={key} href={href} label={label}>{`[image: ${label}]`}</SafeLink> : m[0] };
   }],
   [LINK_RE, (m) => {
     const href = m[2];
     return { index: m.index, length: m[0].length, node: (key) => SAFE_URL.test(href)
-      ? <SafeLink key={key} href={href}>{m[1]}</SafeLink>
+      ? <SafeLink key={key} href={href} label={m[1]}>{m[1]}</SafeLink>
       : m[0] }; // unsafe protocol -> keep the raw text inert
   }],
   [BOLD_RE, (m) => ({ index: m.index, length: m[0].length, node: (key) => <strong key={key}>{parseInline(m[1])}</strong> })],
