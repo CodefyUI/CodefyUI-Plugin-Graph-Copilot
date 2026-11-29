@@ -72,7 +72,7 @@ test('the host switching <html lang> re-renders the panel in the new language', 
   await expect(page.getByRole('combobox', { name: 'Message input', exact: true })).toBeVisible();
   await page.evaluate(() => { document.documentElement.lang = 'zh-TW'; });
   await expect(page.getByRole('combobox', { name: '訊息輸入', exact: true })).toBeVisible();
-  await expect(page.getByText('Enter 送出 · Shift+Enter 換行 · / 叫出指令')).toBeVisible();
+  await expect(page.getByText('Enter 送出 · Shift+Enter 換行 · / 開啟指令')).toBeVisible();
 });
 
 for (const lang of ['en', 'zh-TW'] as const) {

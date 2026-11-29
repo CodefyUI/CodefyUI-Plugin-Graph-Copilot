@@ -26,7 +26,7 @@ for (const lang of LANGS) {
     await readyPreview(page, q('r6-save'));
     await openCopilot(page);
     await send(page, 'Save this graph as iris-mlp.');
-    const card = page.getByRole('group', { name: t(lang, 'Save as iris-mlp?', '存成 iris-mlp？') });
+    const card = page.getByRole('group', { name: t(lang, 'Save as iris-mlp?', '儲存為 iris-mlp？') });
     await expect(card).toBeVisible();
     await capture(page, testInfo, `r6-save-card-${lang}`);
     await card.getByRole('button', { name: t(lang, 'Save', '儲存'), exact: true }).click();
@@ -101,7 +101,7 @@ for (const lang of LANGS) {
     await openCopilot(page);
     await send(page, 'Insert Normalize between Dataset and Preview.');
     const result = page.getByRole('status').filter({ hasText: t(lang, 'Completed', '已完成') }).last();
-    await expect(result).toContainText(t(lang, '1 operation failed and was corrected later in this run', '1 個操作失敗後已在這一回合修正'));
+    await expect(result).toContainText(t(lang, '1 operation failed and was corrected later in this run', '1 個操作失敗，已在這一輪修正'));
     await capture(page, testInfo, `r6-corrected-summary-${lang}`);
   });
 
