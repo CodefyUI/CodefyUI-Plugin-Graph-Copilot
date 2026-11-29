@@ -46,6 +46,10 @@ export interface Settings {
    * tab is hidden. Default true; permission is requested lazily on the first
    * approved run. */
   notifyOnRunCompletion?: boolean;
+  /** Learning mode: one instruction in the system prompt (explain and ask
+   * before editing, one small step at a time). Default off. It changes no
+   * tool, permission or approval. */
+  learningMode?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -108,6 +112,7 @@ function mergeSettings(base: Settings, patch: Partial<Settings>): Settings {
     notifyOnRunCompletion: patch.notifyOnRunCompletion !== undefined
       ? patch.notifyOnRunCompletion
       : base.notifyOnRunCompletion,
+    learningMode: patch.learningMode !== undefined ? patch.learningMode === true : base.learningMode,
   };
 }
 
