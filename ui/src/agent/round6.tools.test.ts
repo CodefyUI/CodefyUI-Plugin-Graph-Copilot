@@ -501,6 +501,6 @@ describe('R7: a write card shows the whole change, and the real path', () => {
     await t.run();
     expect(t.cards).toEqual([]);
     expect(t.fetches.some((item) => item.init?.method === 'PUT')).toBe(false);
-    expect(writeRefusal(path)).toMatch(/control, bidirectional or zero-width/);
+    expect(writeRefusal(path)).toMatch(/hidden character/);
   });
 });

@@ -1,38 +1,61 @@
-/** Characters that change how text looks without being seen: control
- * characters, bidirectional overrides and isolates (the "Trojan Source"
- * trick that shows code in a different order than it runs), zero-width
- * characters, line and paragraph separators, the byte-order mark. An approval
- * card shows them as visible `<U+XXXX>` marks, so what the card shows is what
- * is executed; a path containing one is refused before a card is shown. */
+/** Characters that change how text looks without being seen, chosen by
+ * Unicode property rather than by a hand-written list:
+ *
+ * - controls (Cc), format characters (Cf: bidirectional overrides and
+ *   isolates, the "Trojan Source" trick that shows code in a different order
+ *   than it runs, zero-width characters, the byte-order mark, interlinear
+ *   annotation, tag characters, shorthand and musical format controls),
+ * - every Default_Ignorable_Code_Point (variation selectors, the combining
+ *   grapheme joiner, Hangul fillers, Khmer inherent vowels, Mongolian
+ *   selectors, reserved ignorables),
+ * - line and paragraph separators (Zl, Zp) and every space other than the
+ *   ASCII space (Zs: no-break, en, em, ideographic and other spaces),
+ * - private-use (Co), unassigned (Cn) and lone surrogate (Cs) code points,
+ *   which a font draws as anything or nothing,
+ * - U+2800 BRAILLE PATTERN BLANK, a letter that draws as nothing.
+ *
+ * An approval card shows each as a `<U+XXXX>` mark. So that a mark cannot
+ * be imitated by content, a literal `<` that is followed by `U+` (or `u+`)
+ * is itself shown as the mark `<U+003C>`: in the shown text every `<U+`
+ * starts a mark, and two different values never look the same.
+ *
+ * A write path containing any hidden character is refused before a card is
+ * shown (`hasHiddenInLine`): zero-width joiners and variation selectors too,
+ * so an emoji sequence cannot be part of a path; in shown content they are
+ * revealed instead. */
 
-// Tab and newline are kept in multi-line text (file content, a diff, a commit
-// message); everything else in this class is revealed.
-// Code point ranges, written as numbers so the source holds no such character.
-const RANGES: Array<[number, number]> = [
-  [0x7f, 0x9f], [0xad, 0xad], [0x61c, 0x61c], [0x180e, 0x180e], [0x200b, 0x200f],
-  [0x2028, 0x202e], [0x2060, 0x2069], [0xfeff, 0xfeff],
-];
-const hex = (code: number): string => `\\u${code.toString(16).padStart(4, '0')}`;
-const CLASS = RANGES.map(([from, to]) => (from === to ? hex(from) : `${hex(from)}-${hex(to)}`)).join('');
-const HIDDEN_IN_TEXT = new RegExp(`[\\u0000-\\u0008\\u000b-\\u001f${CLASS}]`, 'g');
-const HIDDEN_IN_LINE = new RegExp(`[\\u0000-\\u001f${CLASS}]`, 'g');
+// Property escapes need the `u` flag; written with escapes so the source
+// holds no such character.
+const HIDDEN = String.raw`\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}\p{Co}\p{Cn}\p{Cs}\p{Default_Ignorable_Code_Point}⠀`;
+const REVEAL = new RegExp(String.raw`[${HIDDEN}]|<(?=[Uu]\+)`, 'gu');
+const HIDDEN_ONE = new RegExp(`[${HIDDEN}]`, 'u');
 
 const mark = (char: string): string => `<U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}>`;
 
+function reveal(value: string, keepLines: boolean): string {
+  return value.replace(REVEAL, (char) => {
+    if (char === ' ') return char;
+    if (keepLines && (char === '\t' || char === '\n')) return char;
+    return mark(char);
+  });
+}
+
 /** One-line values (a path, a name): every hidden character, newlines too. */
 export function revealInLine(value: string): string {
-  return value.replace(HIDDEN_IN_LINE, mark);
+  return reveal(value, false);
 }
 
-/** Multi-line values: hidden characters except tab and newline. */
+/** Multi-line values (file content, a diff, a commit message): every hidden
+ * character except tab and newline. */
 export function revealInText(value: string): string {
-  return value.replace(HIDDEN_IN_TEXT, mark);
+  return reveal(value, true);
 }
 
-/** Whether a one-line value contains a hidden character. */
+/** Whether a one-line value contains a hidden character (the ASCII space is
+ * not one). */
 export function hasHiddenInLine(value: string): boolean {
-  HIDDEN_IN_LINE.lastIndex = 0;
-  const found = HIDDEN_IN_LINE.test(value);
-  HIDDEN_IN_LINE.lastIndex = 0;
-  return found;
+  for (const char of value) {
+    if (char !== ' ' && HIDDEN_ONE.test(char)) return true;
+  }
+  return false;
 }
