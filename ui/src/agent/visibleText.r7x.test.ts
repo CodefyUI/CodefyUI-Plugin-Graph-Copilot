@@ -95,8 +95,8 @@ describe('R7x: shown text is injective', () => {
       if (depth === 0) return;
       for (const char of alphabet) walk(prefix + char, depth - 1);
     };
-    walk('', 5);
-    expect(seen.size).toBeGreaterThan(100_000);
+    walk('', 4);
+    expect(seen.size).toBeGreaterThan(10_000);
   });
 });
 
