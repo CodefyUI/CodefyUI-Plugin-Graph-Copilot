@@ -149,6 +149,27 @@ function starters(mode: AgentMode, graph: GraphStats | undefined, t: (key: Messa
   ];
 }
 
+/** Teaching starters. Each sends an ordinary user message; one names a host
+ * skill (tutor, explain-graph, debug-with-me) only when the host's skills
+ * list has it, so an older host gets the plain prompt. */
+const LEARN_STARTERS: Array<{ key: string; skill: string }> = [
+  { key: 'starter.learn.stepwise', skill: 'explain-graph' },
+  { key: 'starter.learn.teach', skill: 'tutor' },
+  { key: 'starter.learn.runFailed', skill: 'debug-with-me' },
+  { key: 'starter.learn.quiz', skill: 'tutor' },
+];
+
+export function learnStarters(
+  skills: ReadonlyArray<{ name: string }> | null | undefined,
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string,
+): Array<{ label: string; prompt: string }> {
+  const names = new Set((skills ?? []).map((skill) => skill.name));
+  return LEARN_STARTERS.map(({ key, skill }) => {
+    const prompt = t(`${key}.prompt` as MessageKey);
+    return { label: t(key as MessageKey), prompt: names.has(skill) ? `${prompt} ${t('starter.learn.skill', { skill })}` : prompt };
+  });
+}
+
 /** Which tab an approval applies to; a warning when Copilot opened it. */
 /** A translated sentence with user data (a tab or graph name) marked as data. */
 function withData(template: string, value: string): React.ReactNode {
@@ -641,6 +662,17 @@ export function ChatView({
                   }}>
                     <strong>{starter.label}</strong><small>{starter.description}</small>
                   </button>
+                ))}
+              </div>
+            )}
+            {ready && (
+              <div className="gcp-learn-starters" role="group" aria-label={t('starter.learn')}>
+                <span className="gcp-learn-starters-label" aria-hidden="true">{t('starter.learn')}</span>
+                {learnStarters(agentContext?.skills, t).map((starter) => (
+                  <button key={starter.label} type="button" className="gcp-learn-starter" onClick={() => {
+                    setInput(starter.prompt);
+                    textareaRef.current?.focus();
+                  }}>{starter.label}</button>
                 ))}
               </div>
             )}
