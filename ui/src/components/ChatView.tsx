@@ -182,8 +182,8 @@ function TargetLine({ target, t }: { target?: ApprovalTarget; t: (key: MessageKe
   return (
     <>
       <p className="gcp-approval-target">
-        {target.tab ? withData(t('approve.target', { tab: '\u0000' }), target.tab) : t('approve.target.canvas')}
-        {target.graph ? <span className="gcp-approval-target-graph"> · <span data-user-content>{target.graph}</span></span> : null}
+        {target.tab ? withData(t('approve.target', { tab: '\u0000' }), revealInLine(target.tab)) : t('approve.target.canvas')}
+        {target.graph ? <span className="gcp-approval-target-graph"> · <span data-user-content>{revealInLine(target.graph)}</span></span> : null}
       </p>
       {target.openedThisTurn && <p className="gcp-approval-opened" role="note">{t('approve.target.opened')}</p>}
     </>
@@ -762,9 +762,9 @@ export function ChatView({
             title={plural(commitApproval.files.length, 'approve.commit.title.one', 'approve.commit.title.many')}
             confirmLabel={plural(commitApproval.files.length, 'approve.commit.confirm.one', 'approve.commit.confirm.many')}
             cancelLabel={t('common.cancel')} onDecide={run.decide}>
-            <p className="gcp-approval-lead">{revealInText(commitApproval.message)}</p>
+            <p className="gcp-approval-lead gcp-approval-message" data-user-content>{revealInText(commitApproval.message)}</p>
             <ul className="gcp-approval-list gcp-commit-files" aria-label={t('approve.commit.files')}>
-              {commitApproval.files.map((file) => <li key={file.path}><code>{revealInLine(file.path)}</code> <span>{file.status}</span></li>)}
+              {commitApproval.files.map((file) => <li key={file.path}><code data-user-content>{revealInLine(file.path)}</code> <span>{revealInLine(file.status)}</span></li>)}
             </ul>
             <p className="gcp-approval-warning">{t('approve.commit.warning')}</p>
           </ApprovalCard>
