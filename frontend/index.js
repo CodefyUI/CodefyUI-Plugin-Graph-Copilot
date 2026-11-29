@@ -12502,7 +12502,7 @@ function Wr({ title: n, confirmLabel: a, cancelLabel: i, onDecide: s, danger: l 
 const Eb = String.raw`\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}\p{Co}\p{Cn}\p{Cs}\p{Default_Ignorable_Code_Point}⠀`, PS = new RegExp(String.raw`[${Eb}]|<(?=[Uu]\+)`, "gu"), ex = new RegExp(`[${Eb}]`, "u"), tx = (n) => `<U+${n.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}>`;
 function jb(n, a) {
   return n.replace(PS, (i) => i === " " || a && (i === "	" || i === `
-`) ? i : tx(i));
+` || i === "　") ? i : tx(i));
 }
 function oa(n) {
   return jb(n, !1);

@@ -9,7 +9,11 @@
  *   grapheme joiner, Hangul fillers, Khmer inherent vowels, Mongolian
  *   selectors, reserved ignorables),
  * - line and paragraph separators (Zl, Zp) and every space other than the
- *   ASCII space (Zs: no-break, en, em, ideographic and other spaces),
+ *   ASCII space (Zs: no-break, en, em, ideographic and other spaces); in
+ *   multi-line text (file content, a diff, a commit message) U+3000
+ *   IDEOGRAPHIC SPACE is shown as itself, because Chinese prose uses it for
+ *   indents and full-width spacing; in one-line values (a path, a name) it
+ *   is a mark, and a path with it is refused,
  * - private-use (Co), unassigned (Cn) and lone surrogate (Cs) code points,
  *   which a font draws as anything or nothing,
  * - U+2800 BRAILLE PATTERN BLANK, a letter that draws as nothing.
@@ -35,7 +39,7 @@ const mark = (char: string): string => `<U+${char.codePointAt(0)!.toString(16).t
 function reveal(value: string, keepLines: boolean): string {
   return value.replace(REVEAL, (char) => {
     if (char === ' ') return char;
-    if (keepLines && (char === '\t' || char === '\n')) return char;
+    if (keepLines && (char === '\t' || char === '\n' || char === '\u3000')) return char;
     return mark(char);
   });
 }
@@ -46,7 +50,7 @@ export function revealInLine(value: string): string {
 }
 
 /** Multi-line values (file content, a diff, a commit message): every hidden
- * character except tab and newline. */
+ * character except tab, newline and U+3000 IDEOGRAPHIC SPACE. */
 export function revealInText(value: string): string {
   return reveal(value, true);
 }

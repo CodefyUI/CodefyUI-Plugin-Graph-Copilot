@@ -38,7 +38,7 @@ const REPORTED: Array<[number, string]> = [
   [0x200c, 'zero-width non-joiner'], [0x200d, 'zero-width joiner'], [0xfeff, 'byte-order mark'],
   [0x00ad, 'soft hyphen'], [0x061c, 'Arabic letter mark'], [0x2028, 'line separator'],
   [0x2029, 'paragraph separator'], [0x00a0, 'no-break space'], [0x2002, 'en space'],
-  [0x3000, 'ideographic space'], [0x000d, 'carriage return'], [0x0085, 'next line'],
+[0x000d, 'carriage return'], [0x0085, 'next line'],
   [0xe000, 'private use'], [0xd800, 'lone surrogate'], [0x0378, 'unassigned'],
 ];
 
@@ -51,6 +51,21 @@ describe('R7x: the hidden set is by Unicode property', () => {
     expect(revealInText(`a${char}b`)).toBe(`a${mark}b`);
     expect(hasHiddenInLine(`notes/a${char}.md`)).toBe(true);
     expect(writeRefusal(`notes/a${char}.md`)).toMatch(/hidden character/);
+  });
+
+  it('U+3000 is itself in multi-line text, a mark in one line, and refused in a path', () => {
+    const IDEO = cp(0x3000);
+    expect(revealInText(`a${IDEO}b`)).toBe(`a${IDEO}b`);
+    expect(revealInLine(`a${IDEO}b`)).toBe('a<U+3000>b');
+    expect(hasHiddenInLine(`notes/a${IDEO}.md`)).toBe(true);
+    expect(writeRefusal(`notes/a${IDEO}.md`)).toMatch(/hidden character/);
+  });
+
+  it('a short Chinese paragraph with ideographic spaces shows no marks', () => {
+    const IDEO = cp(0x3000);
+    const text = `${IDEO}${IDEO}今天整理訓練流程。${IDEO}先載入資料，再正規化。\n${IDEO}${IDEO}最後執行並檢查準確率。\n`;
+    expect(revealInText(text)).toBe(text);
+    expect(revealInText(text)).not.toContain('<U+');
   });
 
   it('keeps tab and newline in multi-line text, reveals them in one line', () => {
@@ -81,7 +96,7 @@ describe('R7x: shown text is injective', () => {
   it('every shown text reads back to its raw value (exhaustive over small pieces)', () => {
     // Pieces that can form, or touch, a mark: literal marks, their parts,
     // the hidden characters they name, tab and newline.
-    const alphabet = ['<U+200B>', '<', 'U+', 'u+', '200B>', cp(0x200b), cp(0x202e), 'a', '\n', '\t'];
+    const alphabet = ['<U+200B>', '<', 'U+', 'u+', '200B>', cp(0x200b), cp(0x202e), cp(0x3000), '<U+3000>', '\n', '\t'];
     const seen = new Map<string, string>();
     const walk = (prefix: string, depth: number) => {
       for (const mode of [revealInLine, revealInText]) {
